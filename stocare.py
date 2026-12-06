@@ -1,20 +1,33 @@
 import json
 import os
-
-NUME_FISIER = "tranzactii.json"
-
-
-def incarca_tranzactii():
-    if os.path.exists(NUME_FISIER) == False:
-        return []
-
-    fisier = open(NUME_FISIER, "r", encoding="utf-8")
-    date = json.load(fisier)
-    fisier.close()
-    return date
+from logica import Tranzactie
 
 
-def salveaza_tranzactii(tranzactii):
-    fisier = open(NUME_FISIER, "w", encoding="utf-8")
-    json.dump(tranzactii, fisier, indent=4)
-    fisier.close()
+class StocareJSON:
+
+    def __init__(self, nume_fisier="tranzactii.json"):
+        self.nume_fisier = nume_fisier
+
+    def incarca(self):
+        if os.path.exists(self.nume_fisier) == False:
+            return []
+
+        fisier = open(self.nume_fisier, "r", encoding="utf-8")
+        lista_dictionare = json.load(fisier)
+        fisier.close()
+
+        tranzactii = []
+        for d in lista_dictionare:
+            t = Tranzactie.from_dict(d)
+            tranzactii.append(t)
+
+        return tranzactii
+
+    def salveaza(self, tranzactii):
+        lista_dictionare = []
+        for t in tranzactii:
+            lista_dictionare.append(t.to_dict())
+
+        fisier = open(self.nume_fisier, "w", encoding="utf-8")
+        json.dump(lista_dictionare, fisier, indent=4)
+        fisier.close()
